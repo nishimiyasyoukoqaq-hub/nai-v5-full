@@ -1,0 +1,4 @@
+interface:
+  display_name: "自由视觉构思"
+  short_description: "从角色、情绪或参考图构思一幅画，并说明画面故事、构图和配色"
+  default_prompt: "请用 $visual-concept 为我构思一幅插画，讲讲画面里发生的事、构图和配色。"

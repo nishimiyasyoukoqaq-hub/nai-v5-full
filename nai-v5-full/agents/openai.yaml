@@ -1,0 +1,4 @@
+interface:
+  display_name: "NAI V5 Full 自由创作"
+  short_description: "从画面构思、参考图或已有草稿写出可复制的 NAI V5 Full 提示词"
+  default_prompt: "用 $nai-v5-full 构思一张雨后车站的横版插画并写出提示词。没有预设也直接开始。"
