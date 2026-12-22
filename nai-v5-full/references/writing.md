@@ -18,6 +18,8 @@
 
 ## 1 · 镜头与构图
 
+按需看[横竖改版与特殊机位](composition.md#canvas)或[无人场景和尺度](composition.md#scale)。
+
 - 先看必需部位。全身 `full body`，裁至大腿附近 `cowboy shot`，上身 `upper body`，近摄 `close-up`，风景优先 `wide shot` 或 `very wide shot`。近景只写入画部分。焦段感、占位、视觉引导见[构图](composition.md)。
 - 主库可查 `from side`、`from behind`、`profile`。需要正面或四分之三视角时可取消主库过滤查 `front view`、`three-quarter view`。为合并库命中，不宣称已有客户端实测。高低用 `from above`、`from below`，画面倾斜用 `dutch angle`，近大远小的缩短用 `foreshortening`。视线与躯干朝向分开写。
 - 鸟瞰用 `bird's eye view`，贴地仰拍可查 `worm's eye view`，两个正式名的 `eye` 前都没有连字符。普通俯拍和仰拍仍优先 `from above`、`from below`。`over shoulder` 是扛物，`over the shoulder` 在原库指回头。需要过肩镜头就用 `over the shoulder shot` 作短语，再指明哪一侧肩膀遮住什么。
@@ -25,7 +27,7 @@
 
 ## 2 · 动作与姿态
 
-需要时从重心写到视线，近景略过镜头外的信息。多人先列共享交互，再逐人写专属动作。互斥的姿态、表情和视线必须挂 `Character 1:` / `Character 2:`，或用明确主语。交接检查[接触阶段](fields.md#contact)，衣料、滞后与受力见[材质和动作](materials.md)。
+需要时从重心写到视线，近景略过镜头外的信息。多人先列共享交互，再逐人写专属动作。互斥的姿态、表情和视线必须挂 `Character 1:` / `Character 2:`，或用明确主语。交接检查[接触阶段](fields.md#contact)，衣料、滞后与受力见[材质和动作](materials.md)。按需选[动作瞬间](action.md#beat)、[双人交锋](action.md#pair)或[装束与战损](action.md#gear)。
 
 例如 `standing, giving, envelope,` 表达共同场景。其后用 `Character 1: leaning forward, smile, looking at another,` 和 `Character 2: head down, closed mouth, looking down,` 分清归属。再点明哪只手递出、哪只手接住，尾行不要把个人动作重新变成共享标签。
 
@@ -52,7 +54,7 @@
 
 延续构思中的光、视觉重心、明暗面积和颜色。画风按构图取舍，嵌于通用词末部，若有复述则紧靠其上。
 
-实际照明归通用词，可在尾行回扣关键光效。先定来光方向、受光面、遮光物与受影面，再补环境反光。半脸、逆光、顶光、窗影与水面焦散见[光影示例](lighting.md)。
+实际照明归通用词，可在尾行回扣关键光效。先定来光方向、受光面、遮光物与受影面，再补环境反光。按需选[光影示例](lighting.md)、[明暗布局](lighting.md#values)、[冷暖分区](lighting.md#mixed)、[雨窗](optics.md#pane)、[倒影](optics.md#reflection)或[折射与透光](optics.md#light)。
 
 | 查词层 | 核过的候选 | 需要落实的事 |
 |---|---|---|

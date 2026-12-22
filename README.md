@@ -1,10 +1,16 @@
 # NAI V5 Full 提示词双技能
 
-**v1.0.0 · 2026-12-20 · Codex · 中文说明 / 英文提示词**
+**v1.1.0 · 2026-12-22 · Codex · 中文说明 / 英文提示词**
 
 用一句话描述想画的瞬间，先确定构图、动作与光线，再得到可分别复制的 NovelAI Diffusion V5 Full 提示词。也可以只要构思、调整一处动作，或从已有草稿开始。默认在对话中交付，不调用作图服务。
 
 [快速开始](快速开始.md) · [构思入口](visual-concept/SKILL.md) · [写词入口](nai-v5-full/SKILL.md) · [四份完整示范](nai-v5-full/references/examples.md) · [脚本用法](nai-v5-full/references/library.md)
+
+## 12 月 22 日更新
+
+- **漫画分镜**。先定阅读顺序和镜头，再选整页、分组或逐格转写。支持按角色分栏和按局部出场拆框。见[漫画导演](visual-concept/references/storyboard.md)与[四格示例](nai-v5-full/references/comics.md#example)。
+- **美术设计**。按需处理[明暗与混光](nai-v5-full/references/lighting.md#mixed)、[雨窗与倒影](nai-v5-full/references/optics.md)、[复杂动作](nai-v5-full/references/action.md)、[机位与尺度](nai-v5-full/references/composition.md#canvas)及[系列作品](visual-concept/references/series.md)。日常单幅无需逐项展开。
+- **开箱即用**。随包保留离线 Tag 库及 Launcher 补充库。四项预设默认留空。示例用于展示格式，未附私人素材库、原始截图或个人配置。
 
 ## 安装
 
@@ -35,6 +41,9 @@
 
 | 你想做的事 | 可以这样说 |
 |---|---|
+| 先看分镜 | `$visual-concept 两个陌生人在站台反复让路，画成无字四格。先给分镜。` |
+| 按页写词 | `$nai-v5-full 把这份分镜写成一页，按出场拆框，保留无字设计。` |
+| 换题材保留画风 | `只借原来的纸张质感和冷暖关系，改成一组无字航海海报。` |
 | 只听创意 | `$visual-concept 想一张极简海报，只讲构思，不写英文提示词。` |
 | 只解决某个难点 | `只参考机位与场景、光影。不要换掉我的人物动作。` |
 | 跳过构思参考 | `这次直接自由发挥，不读构思参考库。` |
@@ -59,7 +68,7 @@
 
 词表同时收录角色、画师、作品和一般标签，原始合并库包含 e621 分类及成人相关词条。默认写稿的 `--v5` 范围排除 e621 分区。离线查词不提供内容分级过滤。
 
-## v1.0.0 变化
+## 此前版本 v1.0.0
 
 - 个人配置与安装目录分离。保存前统一验证，替换失败保留现有配置，支持恢复和旧版导入。
 - 修正预设截断标签、带点名称、纯数字权重、长作品名、连续权重及带逗号短句的核验。加权句号写作 `1.2::She looks away::.`，作品名自带的句点保留。
@@ -67,6 +76,8 @@
 - 更新有明确许可的中文词表，仅随包提供检索数据和公开示范。
 
 ## 鸣谢与许可
+
+本版新增的美术设计方法来自 B 站 UP 主陆玹玙，已征得本人同意。相关方法见 [Luxvanyu / prompt-craft](https://github.com/Luxvanyu/prompt-craft)。漫画分镜与转写参考 Miint-Sunny 的 `nai5-comic-storyboard` 和 `nai5-comic-writing`。
 
 本项目的摄影经验参考自 B 站 UP 主 [LINXIAO临砸](https://space.bilibili.com/305245513)（UID 305245513）。
 

@@ -45,3 +45,21 @@
 2. 轻微气色可选 `light blush`，需要明显情绪才用 `blush`。只想给脸颊加暖色，去掉不需要的 `nose blush`，用 `A soft peach tint stays low on both cheeks.`。腮红留在人物润饰或对应人物的表情，灯光颜色仍写光影段。
 3. 半脸阴影被抹平时，先去掉均匀照亮整张脸的补句，减弱全局皮肤提亮。两人受光不同，就给每个人分别写受光边界。只有一人睁眼时避免全局强化瞳孔。
 4. 审查[通用 UC](fields.md#uc)是否直接排除本次目标。需要逆光时如 UC 中含 `backlighting` 只移除它，不要顺手撤掉其他负面项。若预设画风带光尘而本次需要洁净空气，按需通过 `--style` 去掉粒子词。保持同一构图，每轮只改一个有疑问的光照关系。
+
+<a id="values"></a>
+## 让明暗面积和焦点各有位置
+
+沿用已定调子，把亮、灰、暗落实到可见的面。构思用的大致面积无需写成百分比。决定视线次序的是局部反差和边缘，一小段暗线也能成为亮画面的焦点。
+
+- 暗调车站可用 `train station, night, sidelighting, envelope,` 补 `The roof and platform merge into one dark mass. A sliver of light catches the envelope against her black cuff.` 让灯光止在信封，别让整幅一起提亮。
+- 明亮雾景可用 `fog, bridge, railing,` 补 `The pale bridge fades into fog. The nearest rail remains a thin dark stroke.` 阴天也能成立，不额外要求逆光。
+- 想保住层层纵深，可让最暗的柱子框住一段有细节的中灰走廊，最远的出口最亮。若两个人物有意呼应，允许两处反差相近。平涂、单色或微弱反差都可保留。
+
+<a id="mixed"></a>
+## 冷暖分区与多光源
+
+先认清两束光各照到哪个面。要一主一辅，就用覆盖范围区分。要双色分离，用背光面或衣褶本色隔开。要柔和过渡，让两色在同一受光面相遇。不要把这三种安排同时套上。
+
+例如 `lamp, moonlight, window, sidelighting,` 后接 `Lamplight warms the page and the palm resting on it. Cool light from the right window grazes the outer cuff. The fold between them stays dark.` 按场景选实有光源。若副光处于身后并实际勾边，再定是否需要逆光。暗部有环境反射时保留淡色，勿一概压黑。
+
+同一房间的两人可各受不同的光。换镜头时保留灯与人的真实位置，改画面方位。水波、玻璃和薄羽改变光路时，见[介质与透光](optics.md#light)。

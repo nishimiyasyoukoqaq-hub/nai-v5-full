@@ -51,6 +51,23 @@
 
 例如要把“人物坐船”改成“先看见河，再找到船上的人”，镜头段可用 `wide shot, negative space,` 后补 `Boat low on the right. Open river to the left.`。空间段用 `river, bridge, clock tower,` 后补 `The near rail ends below her hand. Bridge piers get smaller toward the tower.`。风景仍应清楚时不要全局虚化。
 
+<a id="canvas"></a>
+## 横竖改版与极端机位
+
+只在换构图时重新安排空间。单改输出尺寸不改锁定剧情。画幅继续用[原尺寸规则](library.md#canvas)，机位和远近由实际可见的面说明。
+
+- **超宽幅**。先给长边一个用途。如 `wide shot, bridge, railing,` 接 `The rail runs from beneath her elbow toward the far bank. Empty water separates her from the lights.` 需要对称留白就让两侧呼应，别为填满宽度额外添人。多人场面可用[动作组](action.md#pair)区分远近。
+- **横竖互换**。把牵手、握柄、脚下支撑和依靠点随人物一起移动。竖图里靠栏的女孩移到宽图中央后，栏杆可沿斜线伸到她的手下。远岸可以挪，指定触点要保留。镜头收紧，允许手出画，但不能把握住改成松开。还要给文字与视线留位置。
+- **高低机位**。`from above, foreshortening,` 后可补 `The crown of her head overlaps one shoulder. The tops of both boots stand out against the tiles.` 贴地看桥用 `from below, bridge,` 加 `The underside of the arch fills the top edge.` 只选该角度和裁切实际能看到的面。画面倾斜与人物倒置分别判断。
+- **悬空或倒置**。`floating, on back,` 可补 `A strip of daylight separates her back from the roof. Her scarf hangs down into the gap.` 倒置才选 `upside-down`，用发梢垂向地面、窗框仍竖直来区分倒转身体和翻转整个世界。若画面故意打破重力，沿用原意。
+
+<a id="scale"></a>
+## 空景、巨物与错视
+
+- 真正无人时用 `no humans, scenery,` 或 `no humans, still life,` 并去掉人物润饰。静物要显小，选择同一深度、大小熟悉的参照。`teacup, open book,` 后补 `The cup fits in the blank corner of one open page.` 留下折页、椅子朝向或一小块干燥处就能暗示有人刚走过。纯空景不必加故事。
+- 巨大的物体可让边缘出框，同时让窗格、梯级或小门沿它的表面重复。`tower, cityscape,` 后补 `Rows of tiny windows climb the tower past the top edge.` 想保留全貌时改用近旁的熟悉轮廓对照。压低次要区域的反差，远处轮廓可清楚，纹理可以稀疏。
+- 错视利用前后差。手似乎托着远塔时，写 `The distant tower lines up with her open palm. A band of mist separates the two.` 只有要真实接触时才写承重或压痕。刻意留空、反常比例和跨层错位都可保留。
+
 ---
 
 本项目的摄影经验参考自 B 站 UP 主 [LINXIAO临砸](https://space.bilibili.com/305245513)（UID 305245513）。

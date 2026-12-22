@@ -1,6 +1,6 @@
 # 第三方来源与许可
 
-适用于 NAI V5 Full 提示词双技能 v1.0.0，整理于 2026-12-20。发行包将以下资料与技能文档、脚本一同提供。第三方许可按各自适用范围保留。程序许可证不代替平台条款、角色及商标权利，也不表示来源方参与或认可本版。
+适用于 NAI V5 Full 提示词双技能 v1.1.0，整理于 2026-12-22。发行包将以下资料与技能文档、脚本一同提供。第三方许可按各自适用范围保留。程序许可证不代替平台条款、角色及商标权利，也不表示来源方参与或认可本版。
 
 ## 技能与视觉方法
 
@@ -9,6 +9,12 @@
 - 本项目的摄影经验参考自 B 站 UP 主 [LINXIAO临砸](https://space.bilibili.com/305245513)（UID 305245513）。 感谢分享。此处仅标注经验来源，不表示该作者参与维护或为本项目背书。
 - 构思参考吸收了提供给本项目的本地手册中的通用摄影与分镜思路。涉及 `krea2-photographic-director`、`editorial-pose-camera`、`storyboard-composition-director` 和 `salmon-knight-krea2`。本包以自写说明与例子介绍机位、造型、明暗和形态等方法，不随包附带这些手册、原图、模型或第三方工作流。未核实这些本地手册的作者或原始发布地址，未将它们标为官方资料或另行授予许可。
 - `v5_terms.tsv` 的文档词参考 [NovelAI 标签说明](https://docs.novelai.net/en/image/tags/)。构图和光影短语独立标记为用法示例。
+
+## 12 月 22 日新增参考
+
+本版新增的美术设计方法来自 B 站 UP 主陆玹玙，已征得本人同意。参考项目为 [Luxvanyu / prompt-craft](https://github.com/Luxvanyu/prompt-craft)（提交 `721aaed`）。本版重新编写了明暗布局、混合光源、介质、动作、机位和系列设计等说明。未打包该项目的语料和程序。其 MIT 许可声明附于文末。
+
+漫画分镜的读序、场景延续及局部出场分栏参考 Miint-Sunny 的 `nai5-comic-storyboard` 和 `nai5-comic-writing`，按本版的可选预设与交付顺序改写。上游出处和 GPL-3.0-only 声明见 [NOTICE](NOTICE)。
 
 ## 离线词库
 
@@ -96,4 +102,30 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <https://unlicense.org>
+```
+
+## prompt-craft
+
+```text
+MIT License
+
+Copyright (c) 2026 Luxvanyu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

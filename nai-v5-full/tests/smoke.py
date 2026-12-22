@@ -1,6 +1,7 @@
 """Offline CLI regression checks. Run from any directory with Python 3.9+."""
 import json
 import os
+import re
 import subprocess
 import sys
 sys.dont_write_bytecode = True
@@ -337,6 +338,38 @@ class Smoke(unittest.TestCase):
         # --lint counts scene paragraphs separately from recap.
         _, err = self.call("1girl, solo,\n\nwindow, sunlight,\n\n1.2::window::,", "--lint", "--check-only")
         self.assertIn("正文 2 块，复述 1 项", err)
+
+    def test_comic_example_without_any_presets(self):
+        page, _ = self.run_cli("lookup.py", ["guide", "comics#example"])
+        base, *panels = re.findall(r"```text\n(.*?)\n```", page, re.S)
+        self.assertEqual(len(panels), 4)
+        flags = [value for slot in panels for value in ("--character", slot)]
+        out, _ = self.call(base, "--strict-tags", "--no-presets", *flags)
+        self.assertEqual(out.count("【人物串 "), 4)
+        self.assertEqual(re.findall(r"```text\n(.*?)\n```", out, re.S), [base, *panels])
+        self.assertNotIn("【负面】", out)
+        self.assertNotIn("画内文字", out)
+        self.assertFalse((self.config / "presets.json").exists())
+
+    def test_comic_uc_is_per_request(self):
+        self.save_presets({"uc": "frame, multiple views, lowres,"})
+        page, _ = self.call("1girl, solo, comic, 4koma,", "--no-recap", "--strict-tags",
+                            "--allow", "frame", "--allow", "multiple views")
+        self.assertIn("lowres", page)
+        self.assertNotIn("multiple views", page.split("UC 已移除")[0])
+        single, _ = self.call("1girl, solo,", "--no-recap")
+        self.assertIn("frame, multiple views, lowres,", single)
+
+    def test_action_and_optics_guides(self):
+        part, _ = self.run_cli("lookup.py", ["guide", "action#pair"])
+        block, = re.findall(r"```text\n(.*?)\n```", part, re.S)
+        out, _ = self.call("2girls, bridge, railing,\n" + block, "--strict-tags", "--no-recap",
+                           "--character", "girl, black hair,", "--character", "girl, white hair,")
+        self.assertIn(block, out)
+        self.assertEqual(out.count("【人物串 "), 2)
+        out, _ = self.call("rain, window, water drop,\nThe drops cling to the outer pane.",
+                           "--strict-tags", "--no-recap", "--materials", "off")
+        self.assertIn("The drops cling to the outer pane.", out)
 
     def test_title_before_prose_and_zh_backfill(self):
         text = "1girl, the legend of zelda, She looks away."
