@@ -1,6 +1,6 @@
 # 第三方来源与许可
 
-适用于 NAI V5 Full 提示词双技能 v1.1.0，整理于 2026-12-22。发行包将以下资料与技能文档、脚本一同提供。第三方许可按各自适用范围保留。程序许可证不代替平台条款、角色及商标权利，也不表示来源方参与或认可本版。
+适用于 NAI V5 Full 提示词双技能 v1.2.0，整理于 2026-12-24。发行包将以下资料与技能文档、脚本一同提供。第三方许可按各自适用范围保留。程序许可证不代替平台条款、角色及商标权利，也不表示来源方参与或认可本版。
 
 ## 技能与视觉方法
 
@@ -19,9 +19,9 @@
 ## 离线词库
 
 - `tags.tsv.gz` 包含 Danbooru 和 e621 的合并快照。分区与格式参见 [DraconicDragon / dbr-e621-lists-archive](https://github.com/DraconicDragon/dbr-e621-lists-archive) 及[分类表](https://github.com/DraconicDragon/dbr-e621-lists-archive/blob/main/tag-lists/danbooru_e621_merged/README.MD)。本地沿用已有快照，原始生成日期未核实。下附该归档项目的 Unlicense 原文。数据源为 [Danbooru](https://danbooru.donmai.us/) 与 [e621](https://e621.net/)。
-- `launcher.sqlite3` 中的中英对照取自 [ffdkj 中英标签表](https://github.com/ffdkj/ffdkj-Danbooru_Tag-Chinese-English-Translation-Table/tree/66914d8daecf87e7714b5c40a81441fd0bec7e8f)。本版使用与 MIT 许可同一提交的 `tag.sqlite` 重新导入 343,365 条译名记录。提交号 `66914d8daecf87e7714b5c40a81441fd0bec7e8f`，输入文件 SHA-256 为 `c93071dbbd00664efff2ffaf7b7711ec133b8df1043937ef0e1059097f034461`。在本地规范化英文名称大小写和译文空白，再按名称合并。
+- `launcher.sqlite3` 中的中英对照取自 [ffdkj 中英标签表](https://github.com/ffdkj/ffdkj-Danbooru_Tag-Chinese-English-Translation-Table/tree/66914d8daecf87e7714b5c40a81441fd0bec7e8f)。本版沿用此前公开版从与 MIT 许可同一提交的 `tag.sqlite` 导入的 343,365 条译名记录。提交号 `66914d8daecf87e7714b5c40a81441fd0bec7e8f`，输入文件 SHA-256 为 `c93071dbbd00664efff2ffaf7b7711ec133b8df1043937ef0e1059097f034461`。在本地规范化英文名称大小写和译文空白，再按名称合并。
 - 同库的直接补全与关联字段来自 [NAI Launcher](https://github.com/Aaalice233/Aaalice_NAI_Launcher) 中既有的 Danbooru 标签候选，分别有 74,084 和 9,825 个名称，两类有重叠。保留名称、类别与当时帖数，未打包搜索原文、时间戳、账号、缓存原文件、程序或凭据。下附 Launcher 的 MIT 声明以便追溯软件来源，不据此主张第三方平台数据许可。
-- `zh.tsv` 是已有的中文辅助索引。`literal_tags.txt.gz` 仅从本包两份词库的正式名称生成，用于保留含特殊符号或较长的标签，不参与决定任何标签是否命中。
+- `zh.tsv` 是已有的中文辅助索引。`tags_index.sqlite3` 由随包 `tags.tsv.gz` 通过 `scripts/build_index.py` 构建。特殊名称与标点由本地索引和补充库辅助判断。
 
 ## ffdkj 中英标签表
 

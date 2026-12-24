@@ -1,35 +1,11 @@
-"""Small shared grammar for one-line, non-nested NovelAI numeric weights."""
-import gzip
+"""Shared, non-nested NAI weight syntax for the formatter and tag lookup."""
 import re
-from functools import lru_cache
-from pathlib import Path
-
-
-@lru_cache(maxsize=1)
-def literal_names():
-    # Candidate spellings only. Actual matches still use the requested lookup scope.
-    path = Path(__file__).resolve().parents[1] / "assets" / "literal_tags.txt.gz"
-    with gzip.open(path, "rt", encoding="utf-8") as stream:
-        return frozenset(stream.read().splitlines())
-
-
-def name_key(text):
-    value = text.strip().lower().replace("’", "'")
-    raw = re.sub(r"\s+", "_", value)
-    if "\\" in raw and raw in literal_names():
-        return raw
-    return raw.replace(r"\(", "(").replace(r"\)", ")")
-
-
-def is_literal(text):
-    return name_key(text) in literal_names()
-
 
 WEIGHT = re.compile(r"(?<![\w.])(-?\d+(?:\.\d+)?)::(.*?)::")
 WEIGHT_END = re.compile(WEIGHT.pattern + r"(\.*)(,?)")
 
 
-def check_weights(field):
+def check_weights(field, is_literal):
     for line in field.splitlines():
         if "::" not in line:
             continue
@@ -67,6 +43,24 @@ def ungroup(line, render):
             pieces.append(",")
         end = m.end()
     return "".join(pieces) + line[end:]
+
+
+def normalize_commas(text):
+    """Unify full-width Chinese commas to ASCII commas in prompt fields (never --text or --lock-uc)."""
+    if "，" not in text:
+        return text
+    return re.sub(r"，(?=\S)", ", ", text).replace("，", ",")
+
+
+# Only explicit action labels. Do not split colons in NAI tags or numeric groups.
+SUBJECT = re.compile(r"^(?!artist\s*:)([^:：,\n]+?)(?::[ \t]+|：\s*)(.+)$", re.I)
+
+
+def split_subject(item):
+    match = SUBJECT.match(item.strip())
+    if match:
+        return match[1].strip(), match[2].strip()
+    return "", item.strip()
 
 
 def filter_items(source, skip, norm):

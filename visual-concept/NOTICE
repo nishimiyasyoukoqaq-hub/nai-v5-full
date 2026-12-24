@@ -1,9 +1,11 @@
-NAI V5 Full 提示词双技能 · Codex 公开版 v1.1.0
-修改日期 2026-12-22
+NAI V5 Full 提示词双技能 · Codex 公开版 v1.2.0
+修改日期 2026-12-24
 SPDX-License-Identifier: GPL-3.0-only
 
 这是基于 Miint-Sunny/nai5-prompting 的独立修改发行版。下方原作者署名适用于上游贡献。本版修改包括拆分构思和写词流程、按需参考、中文交付、离线查词与排版脚本、独立配置、恢复与回归测试。发行包直接提供可编辑的技能文档与 Python 源码。技能、程序及这些修改按所附 GNU GPL 第 3 版分发，第三方内容沿用各自的许可及权利声明。请同时保留 LICENSE、NOTICE 和 THIRD_PARTY_NOTICES.md。
 本版新增的美术设计方法来自 B 站 UP 主陆玹玙，已征得本人同意。方法参考 Luxvanyu 的 prompt-craft（721aaed）。漫画导演与写词还参考 Miint-Sunny 的 nai5-comic-storyboard 和 nai5-comic-writing。本次按双技能结构改写参考章节、示例和测试。第三方许可原文见 THIRD_PARTY_NOTICES.md。
+
+2026-12-24 更新。加入离线高速索引、JSON 输入输出、角色名与复述归属检查、共享权重解析、两档自检及独立个人素材导入。公开包不附个人配置或素材记录。
 
 本修改版不代表上游项目或平台。上游声明保留如下，其中的原项目路径仅用于追溯来源。
 

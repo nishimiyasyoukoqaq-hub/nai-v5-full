@@ -1,4 +1,4 @@
-"""离线查词与参考章节读取。--v5 适合写稿，--launcher 只认补充库中带有在线自动补全记录的词。"""
+"""离线查词及个人素材检索。--v5 适合写稿，--launcher 只认有在线自动补全记录的词。"""
 import argparse
 import gzip
 import re
@@ -8,9 +8,14 @@ from contextlib import closing
 from pathlib import Path
 from typing import NamedTuple
 
-sys.dont_write_bytecode = True
+# Keep sibling modules importable even when invoked with python -I.
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+_scripts = str(Path(__file__).resolve().parent)
+if _scripts not in sys.path:
+    sys.path.insert(0, _scripts)
 import presets
-from prompt_syntax import check_weights, ungroup, is_literal, name_key as normalize
+from prompt_syntax import check_weights, normalize_commas, split_subject, ungroup
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 DANBOORU = {"0": "general", "1": "artist", "3": "copyright", "4": "character", "5": "meta"}
@@ -29,7 +34,7 @@ HINTS = {
     "high_angle": "from_above", "fisheye_lens": "fisheye",
 }
 SOURCES = ("launcher:autocomplete", "launcher:related", "launcher:ffdkj")
-SCOPES = {"all": "合并词库", "danbooru": "Danbooru 分区", "launcher": "自动补全记录", "v5": "V5 离线范围"}
+SCOPES = {"all": "合并词库", "danbooru": "Danbooru 分区", "launcher": "Launcher 补全快照", "v5": "V5 离线范围"}
 
 
 class Hit(NamedTuple):
@@ -41,6 +46,25 @@ class Hit(NamedTuple):
     ref: str = ""
 
 
+def normalize(value):
+    value = value.strip().lower().replace(r"\(", "(").replace(r"\)", ")").replace("’", "'")
+    return re.sub(r"\s+", "_", value)
+
+
+def _index_ready():
+    idx = ASSETS / "tags_index.sqlite3"
+    src_gz = ASSETS / "tags.tsv.gz"
+    return idx.is_file() and (not src_gz.is_file() or idx.stat().st_mtime_ns >= src_gz.stat().st_mtime_ns)
+
+
+def _open_tags_index():
+    path = ASSETS / "tags_index.sqlite3"
+    db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    db.execute("PRAGMA query_only=ON")
+    db.execute("PRAGMA trusted_schema=OFF")
+    return db
+
+
 def tags(danbooru=False):
     with gzip.open(ASSETS / "tags.tsv.gz", "rt", encoding="utf-8") as f:
         for line in f:
@@ -48,6 +72,89 @@ def tags(danbooru=False):
             if danbooru and category not in DANBOORU:
                 continue
             yield name, category, int(posts), aliases
+
+
+def tags_exact(keys, danbooru=False):
+    """Fast indexed lookup for exact tag names and aliases; falls back to gzip scan."""
+    if not keys:
+        return [], {}
+    if _index_ready():
+        try:
+            return _indexed_exact(keys, danbooru)
+        except sqlite3.Error as exc:
+            print(f"WARN 标签索引不可用，改查原始词库 ({exc})", file=sys.stderr)
+    hits, alias_map = [], {}
+    for name, category, posts, other in tags(danbooru):
+        matches = keys.intersection(other)
+        if name in keys or matches:
+            hits.append((name, category, posts))
+            for word in matches:
+                alias_map.setdefault(word, set()).add(name)
+    return hits, alias_map
+
+
+def _indexed_exact(keys, danbooru):
+    hits, alias_map = [], {}
+    key_list = list(keys)
+    with closing(_open_tags_index()) as db:
+        found_names = set()
+        for i in range(0, len(key_list), 400):
+            chunk = key_list[i:i+400]
+            ph = ",".join("?" for _ in chunk)
+            for alias, target in db.execute(f"SELECT alias, name FROM aliases WHERE alias IN ({ph})", chunk):
+                alias_map.setdefault(alias, set()).add(target)
+                found_names.add(target)
+        query_names = list(keys | found_names)
+        cat_clause = " AND category IN ('0','1','3','4','5')" if danbooru else ""
+        valid_names = set()
+        for i in range(0, len(query_names), 400):
+            chunk = query_names[i:i+400]
+            ph = ",".join("?" for _ in chunk)
+            for name, category, posts in db.execute(
+                f"SELECT name, category, posts FROM tags WHERE name IN ({ph}){cat_clause}", chunk
+            ):
+                hits.append((name, category, posts))
+                valid_names.add(name)
+        if danbooru:
+            alias_map = {k: (v & valid_names) for k, v in alias_map.items() if v & valid_names}
+    return hits, alias_map
+
+
+def tags_search(parts, danbooru=False):
+    """Fast SQLite search for tags/aliases containing all keyword parts."""
+    if _index_ready():
+        try:
+            yield from _indexed_search(parts, danbooru)
+            return
+        except sqlite3.Error as exc:
+            print(f"WARN 标签索引不可用，改查原始词库 ({exc})", file=sys.stderr)
+
+    def matches(value):
+        return all(key in value for key in parts)
+    for n, c, p, aliases in tags(danbooru):
+        if matches(n) or any(matches(a) for a in aliases if a not in ROLE_WORDS):
+            yield n, c, p
+
+
+def _indexed_search(parts, danbooru):
+    cat_clause = " AND category IN ('0','1','3','4','5')" if danbooru else ""
+    where_name = " AND ".join(["instr(name, ?) > 0"] * len(parts))
+    where_alias = " AND ".join(["instr(alias, ?) > 0"] * len(parts))
+    with closing(_open_tags_index()) as db:
+        matched_names = set()
+        for (n,) in db.execute(f"SELECT name FROM tags WHERE {where_name}{cat_clause}", parts):
+            matched_names.add(n)
+        for alias, target in db.execute(f"SELECT alias, name FROM aliases WHERE {where_alias}", parts):
+            if alias not in ROLE_WORDS:
+                matched_names.add(target)
+        if not matched_names:
+            return
+        name_list = list(matched_names)
+        for i in range(0, len(name_list), 400):
+            chunk = name_list[i:i+400]
+            ph = ",".join("?" for _ in chunk)
+            for row in db.execute(f"SELECT name, category, posts FROM tags WHERE name IN ({ph}){cat_clause}", chunk):
+                yield row
 
 
 def native_words():
@@ -131,27 +238,18 @@ def base_hit(name, category, posts):
     return Hit(name, category, posts, "danbooru" if category in DANBOORU else "e621")
 
 
-def exact(words, scope="all", compact=False, snapshot=False, issues_only=False):
-    requests = {}
-    for item in words:
-        item = item.strip()
-        if not item:
-            continue
-        prefix, sep, term = item.partition(":")
-        is_artist = bool(sep and prefix.lower() == "artist")
-        requests[item] = (normalize(term if is_artist else item), is_artist)
-    keys = {key for key, _ in requests.values()}
+def lookup_hits(keys, scope, snapshot=False):
     aliases = {key: set() for key in keys}
     pool = {}
     original = set()
     if scope != "launcher":
-        for name, category, posts, other in tags(scope != "all"):
-            matches = keys.intersection(other)
-            if name in keys or matches:
-                combine(pool, base_hit(name, category, posts))
-                original.add(name)
-                for word in matches:
-                    aliases[word].add(name)
+        found_tags, alias_map = tags_exact(keys, danbooru=(scope != "all"))
+        for name, category, posts in found_tags:
+            combine(pool, base_hit(name, category, posts))
+            original.add(name)
+        for word, targets in alias_map.items():
+            if word in aliases:
+                aliases[word].update(targets)
     if not snapshot:
         hints = {HINTS[k] for k in keys if k in HINTS}
         for hit in launcher(scope, keys=keys | original | hints):
@@ -163,6 +261,37 @@ def exact(words, scope="all", compact=False, snapshot=False, issues_only=False):
             for word in keys:
                 if re.fullmatch(r"year_[0-9]{4}", word):
                     combine(pool, Hit(word, "official", -1, "nai:official", "年份参数", "doc"))
+    return pool, aliases, original
+
+
+def character_names(words):
+    """Resolve only unambiguous V5 character tags, not titles or lookalike general tags."""
+    keys = {normalize(word) for word in words}
+    pool, aliases, original = lookup_hits(keys, "v5")
+    result = {}
+    for key in keys:
+        hit = pool.get(key)
+        targets = aliases[key] - {key}
+        if hit is None and len(targets) == 1:
+            hit = pool.get(next(iter(targets)))
+        elif hit and key not in original and targets:
+            continue
+        if hit and hit.category == "4":
+            result[key] = hit.name.replace("_", " ")
+    return result
+
+
+def exact(words, scope="all", compact=False, snapshot=False, issues_only=False):
+    requests = {}
+    for item in words:
+        item = item.strip()
+        if not item:
+            continue
+        prefix, sep, term = item.partition(":")
+        is_artist = bool(sep and prefix.lower() == "artist")
+        requests[item] = (normalize(term if is_artist else item), is_artist)
+    keys = {key for key, _ in requests.values()}
+    pool, aliases, original = lookup_hits(keys, scope, snapshot)
     missed = 0
     common = []
     roles = []
@@ -233,9 +362,8 @@ def search(term, limit, scope="all", snapshot=False):
 
     pool = {}
     if scope != "launcher":
-        for n, c, p, aliases in tags(scope != "all"):
-            if matches(n) or any(matches(a) for a in aliases if a not in ROLE_WORDS):
-                combine(pool, base_hit(n, c, p))
+        for n, c, p in tags_search(keys, danbooru=(scope != "all")):
+            combine(pool, base_hit(n, c, p))
     if not snapshot:
         for hit in launcher(scope, parts=keys):
             combine(pool, hit)
@@ -285,7 +413,7 @@ def chinese(term, limit, scope="all", snapshot=False):
                     combine(pool, hit)
         missing = set(old) - set(pool)
         if missing:
-            for name, category, posts, _ in tags(scope != "all"):
+            for name, category, posts in tags_exact(missing, danbooru=scope != "all")[0]:
                 if name in missing:
                     combine(pool, base_hit(name, category, posts))
 
@@ -320,7 +448,7 @@ def add_scopes(p):
         p.add_argument("--" + key, action="store_true", default=argparse.SUPPRESS, help=desc)
 
 
-def pasted_fields(content):
+def pasted_fields(content, no_presets=False):
     """Keep only payloads from a rendered reply, excluding saved user presets."""
     blocks = re.findall(
         r"(?im)^(?:\*\*([^\r\n*]+)\*\*[ \t]*\n(?:[ \t]*\n)*)?"
@@ -331,7 +459,7 @@ def pasted_fields(content):
         return content
 
     # Exact rendered fields only. A raw draft may legitimately contain any preset substring.
-    saved = presets.load()
+    saved = presets.blank() if no_presets else presets.load()
     fields = {"【负面】": saved["uc"], "质量词": saved["quality"]}
     style = saved["style"]
     result = []
@@ -367,6 +495,8 @@ PROSE_LEAD = re.compile(
     r"|(?:the|a|an|her|his|their|its) .+ (?:is|are|was|were|has|have|had|will|can)\b"
     r"|character \d+\b)", re.I,
 )
+
+
 PREP_CLAUSE = re.compile(
     r"^(?!.*_)(?:on|in|at|to|from|near|behind|beside|below|above|between|under|across|through|"
     r"along|around|inside|outside|against|beyond|past|toward|towards|with|without|after|before|during)\s+",
@@ -374,26 +504,30 @@ PREP_CLAUSE = re.compile(
 )
 
 
-def unwrap_weight(match):
+def unwrap_weight(match, is_literal):
     """ungroup() supplies separators. Keep lexical dots even inside a group."""
     text = match[2].strip()
-    if not match[3] or text.endswith("."):
+    if not match[3] and re.match(r"(?i)^(she|he|they|it|we)\s+.+\s+\d+$", text) and not is_literal(text):
+        return text + "."
+    if not match[3] or text.endswith(".") or is_literal(split_subject(text)[1]):
         return text
     return text + ("." if " " in text else "")
 
 
-def draft_fragments(line):
+def draft_fragments(line, is_literal):
     """Yield (piece, is_sentence) after unwrapping weights, keeping aligned tag prefixes."""
     chunks = [piece.strip() for piece in re.split(r"[,，]", line) if piece.strip()]
     first = 0
     for end, piece in enumerate(chunks):
         if not re.search(r"""[.!?。！？]["'”’)]*$""", piece):
             continue
-        if is_literal(piece):
+        if is_literal(piece) or is_literal(split_subject(piece)[1]):
             continue
         start = end
         while start > first:
             prev = chunks[start - 1]
+            if is_literal(prev):
+                break
             if PROSE_LEAD.match(prev):
                 start -= 1
                 continue
@@ -420,12 +554,40 @@ def draft_fragments(line):
         yield tag, False
 
 
-def batch_words(content, issues_only=False, *, allow_prose=False):
+def literal_checker(text, *, snapshot=False, batch=False, scope="all"):
+    """Resolve ambiguous punctuation once per draft, against the installed dictionaries."""
+    keys = set()
+    for line in text.splitlines():
+        if not batch and "::" not in line:
+            continue
+        plain = ungroup(line, lambda m: m[2])
+        for item in re.split("[,，]", plain):
+            item = item.strip()
+            if not item:
+                continue
+            subject, term = split_subject(item)
+            # No guessing from capitalization or length for formal, punctuated names.
+            if (term.endswith((".", "!", "?")) or re.search(r"\d\.\d+$", term)
+                    or batch and ("::." in line or len(term.split()) > 8 or "::" in item
+                                  or item[0] in "#|" or subject or PROSE_LEAD.match(item)
+                                  or PREP_CLAUSE.match(item) or item[0].isupper())):
+                keys.update((normalize(item), normalize(term)))
+    known = set()
+    if keys:
+        rows, aliases = tags_exact(keys) if scope != "launcher" else ([], {})
+        known.update(name for name, _, _ in rows if name in keys)
+        known.update(key for key in aliases if not key.isalpha())
+        if not snapshot and keys - known and (ASSETS / "launcher.sqlite3").is_file():
+            known.update(hit.name for hit in launcher(scope, keys=keys - known))
+    return lambda value: normalize(value) in known
+
+
+def batch_words(content, issues_only=False, *, allow_prose=False, snapshot=False, scope="all", no_presets=False):
     """Read plain tags or a comma-separated draft. Never pass prose off as a hit."""
     # Windows pipes may supply CRLF while preset files are read with universal newlines.
     content = content.replace("\r\n", "\n").replace("\r", "\n")
     if "```" in content:
-        content = pasted_fields(content)
+        content = pasted_fields(content, no_presets)
     unique = {}
     prose = []
     review = {}
@@ -436,6 +598,7 @@ def batch_words(content, issues_only=False, *, allow_prose=False):
         else:
             print(f"REVIEW L{number}  {fragment}", file=sys.stderr)
 
+    is_literal = literal_checker(content, snapshot=snapshot, batch=True, scope=scope)
     for number, line in enumerate(content.splitlines(), 1):
         line = line.strip()
         if line.startswith(("#", "|")) and not is_literal(line.split(",", 1)[0].split("，", 1)[0]):
@@ -443,12 +606,13 @@ def batch_words(content, issues_only=False, *, allow_prose=False):
         if not line or line.startswith(("```", "**", "建议尺寸 ", "UC 已")):
             continue
         line = re.sub(r"^@(?:material|detail)\s+", "", line, flags=re.I)
-        line = re.sub(r"^Character\s+\d+\s*:\s*", "", line, flags=re.I)
+        line = re.sub(r"^Character\s+\d+\s*[:：]\s*", "", line, flags=re.I)
         if re.match(r"^text\s*:", line, re.I):
             print(f"TEXT L{number}  画内字另核", file=sys.stderr)
             continue
         # Some formal names contain literal double colons. Protect just those
         # exact comma fields; neighbouring unmatched weights still fail.
+        line = normalize_commas(line)
         weighted = bool(re.match(r"-?\d+(?:\.\d+)?::", line))
         if "::" in line:
             marker = "\x00"
@@ -457,15 +621,21 @@ def batch_words(content, issues_only=False, *, allow_prose=False):
             parts = re.split(r"([,，])", line)
             line = "".join(p.replace("::", marker) if "::" in p and is_literal(p) else p for p in parts)
             try:
-                check_weights(line)
+                check_weights(line, is_literal)
             except ValueError as exc:
                 raise ValueError(f"第 {number} 行{exc}") from exc
-            line = ungroup(line, unwrap_weight).replace(marker, "::")
-        for word, sentence in draft_fragments(line):
+            line = ungroup(line, lambda m: unwrap_weight(m, is_literal)).replace(marker, "::")
+        for word, sentence in draft_fragments(line, is_literal):
             if sentence:
                 prose.append(normalize(word))
                 flag(number, word)
                 continue
+            # In a named action group, check both the subject and its first tag.
+            subject, term = split_subject(word)
+            if subject and not is_literal(word):
+                word = term
+                if not re.fullmatch(r"Character\s+\d+", subject, re.I):
+                    unique.setdefault(normalize(subject), subject)
             repeated_phrase = (weighted and " " in word and normalize(word) not in unique
                                and any(normalize(word) in sentence for sentence in prose))
             known_title = is_literal(word)
@@ -521,24 +691,39 @@ def guide(requests):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     add_scopes(parser)
     sub = parser.add_subparsers(dest="command", required=True)
     sections = sub.add_parser("guide", help="读指定参考章节，如 guide library#finish fields#uc。省略 #章节只列目录")
     sections.add_argument("terms", nargs="+")
-    for cmd in ("exact", "batch", "search", "zh"):
+    add = sub.add_parser("import-samples", allow_abbrev=False, help="显式导入个人素材，支持 JSON、JSONL 或带 --id 的纯文本")
+    add.add_argument("source", help="文件路径，或 - 从标准输入读取")
+    add.add_argument("--id", help="以纯文本导入单条正文，指定编号")
+    add.add_argument("--title", help="纯文本素材标题")
+    add.add_argument("--replace", action="store_true", help="允许完整替换同编号素材")
+    for cmd in ("exact", "batch", "search", "zh", "show", "find"):
         p = sub.add_parser(cmd)
-        p.add_argument("terms", nargs=1 if cmd == "batch" else "+")
-        add_scopes(p)
+        p.add_argument("terms", nargs=1 if cmd == "batch" else "*" if cmd == "find" else "+")
+        if cmd in ("exact", "batch", "search", "zh"):
+            add_scopes(p)
         if cmd == "batch":
+            p.add_argument("--no-presets", action="store_true", help="核对成稿时不读取个人配置")
             p.add_argument("--compact", action="store_true", help="合并展示常见通用词，其余保留明细")
             p.add_argument("--issues-only", action="store_true", help="常用词只计数，短句只列位置，保留专名、来源及疑点")
             p.add_argument("--warn-missing", action="store_true", help="供排版核词使用，缺词或只有关系句时提示复核")
             p.description = "核对多行标签。传 - 使用标准输入，也可传已有文件路径。"
         if cmd == "search":
             p.description = "同一词条或别名须包含全部关键词，按空格或下划线拆分，顺序不限。"
-        if cmd in ("search", "zh"):
+        if cmd in ("search", "zh", "find"):
             p.add_argument("-n", type=int, default=10)
+        if cmd == "find":
+            p.add_argument("--group", help="按自定义组名过滤")
+            p.add_argument("--curated", action="store_true", help="只搜索 curated 为 true 的个人素材")
+        if cmd == "show":
+            p.add_argument("--base-only", action="store_true", help="只看素材正文")
+            p.add_argument("--with-uc", action="store_true", help="单独展开历史 UC")
+            p.add_argument("--with-text", action="store_true", help="单独展开历史画内字")
+            p.add_argument("--with-style", action="store_true", help="显示另存的历史画风与质量词")
     args = parser.parse_args()
     flags = [k for k in ("danbooru", "launcher", "v5") if getattr(args, k, False)]
     snapshot = getattr(args, "snapshot", False)
@@ -550,6 +735,9 @@ def main():
     if getattr(args, "n", 1) < 1:
         parser.error("-n 应为正数")
     try:
+        if args.command in ("import-samples", "find", "show"):
+            import samples
+            return {"import-samples": samples.add, "find": samples.find, "show": samples.show}[args.command](args)
         if args.command == "guide":
             return guide(args.terms)
         if args.command == "exact":
@@ -557,7 +745,9 @@ def main():
         if args.command == "batch":
             content = (sys.stdin.buffer.read().decode("utf-8-sig") if args.terms[0] == "-"
                        else Path(args.terms[0]).read_text(encoding="utf-8-sig"))
-            words = batch_words(content, issues_only=args.issues_only, allow_prose=args.warn_missing)
+            words = batch_words(content, issues_only=args.issues_only,
+                                allow_prose=args.warn_missing, snapshot=snapshot, scope=scope,
+                                no_presets=args.no_presets)
             if not words:
                 print("WARN 仅有待复核短句，没有已核标签。", file=sys.stderr)
                 return 0
@@ -569,7 +759,8 @@ def main():
             return status
         if args.command == "search":
             return search(" ".join(args.terms), args.n, scope, snapshot)
-        return chinese(" ".join(args.terms), args.n, scope, snapshot)
+        if args.command == "zh":
+            return chinese(" ".join(args.terms), args.n, scope, snapshot)
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
 

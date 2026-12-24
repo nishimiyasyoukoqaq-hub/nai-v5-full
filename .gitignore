@@ -18,3 +18,11 @@ presets.backup.json
 /nai-v5-full/assets/quality.txt
 /nai-v5-full/assets/uc*.txt
 /nai-v5-full/references/curated.md
+samples.json
+samples.backup.json
+*.jsonl
+images/
+my-nai.json
+my-samples.json
+.write.lock
+.nai-*

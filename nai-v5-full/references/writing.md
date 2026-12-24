@@ -27,7 +27,7 @@
 
 ## 2 · 动作与姿态
 
-需要时从重心写到视线，近景略过镜头外的信息。多人先列共享交互，再逐人写专属动作。互斥的姿态、表情和视线必须挂 `Character 1:` / `Character 2:`，或用明确主语。交接检查[接触阶段](fields.md#contact)，衣料、滞后与受力见[材质和动作](materials.md)。按需选[动作瞬间](action.md#beat)、[双人交锋](action.md#pair)或[装束与战损](action.md#gear)。
+需要时从重心写到视线，近景略过镜头外的信息。多人先列共享交互，再逐人写专属动作。互斥的姿态、表情和视线用明确主语。优先用已核角色名，原创、重名或不确定的角色沿用 `Character 1:` 等原栏号。交接检查[接触阶段](fields.md#contact)，衣料、滞后与受力见[材质和动作](materials.md)。按需选[动作瞬间](action.md#beat)、[双人交锋](action.md#pair)或[装束与战损](action.md#gear)。
 
 例如 `standing, giving, envelope,` 表达共同场景。其后用 `Character 1: leaning forward, smile, looking at another,` 和 `Character 2: head down, closed mouth, looking down,` 分清归属。再点明哪只手递出、哪只手接住，尾行不要把个人动作重新变成共享标签。
 
